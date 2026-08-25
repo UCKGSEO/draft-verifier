@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Draft Verifier — UCKG.org Writer Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,ital@9..144,400..700,0..1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12161f;
+    --panel:#1b2233;
+    --panel-alt:#232c42;
+    --parchment:#ece6d6;
+    --muted:#8b93a8;
+    --gold:#d9a94a;
+    --gold-dim:#7a6636;
+    --flag:#d8604c;
+    --flag-bg:rgba(216,96,76,0.14);
+    --good-bg:rgba(217,169,74,0.12);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, rgba(217,169,74,0.10), transparent 60%),
+      var(--ink);
+    color:var(--parchment);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  .wrap{max-width:780px; margin:0 auto; padding:56px 24px 96px;}
+
+  header{text-align:center; margin-bottom:44px;}
+  .lamp{width:46px; height:46px; margin:0 auto 18px; display:block; transition:filter 0.4s ease;}
+  .lamp path, .lamp circle{transition:fill 0.4s ease, opacity 0.4s ease;}
+  .eyebrow{
+    font-family:'JetBrains Mono', ui-monospace, monospace;
+    font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:600; font-size:clamp(28px,4.2vw,40px);
+    margin:0 0 10px; letter-spacing:-0.01em;
+  }
+  header p{color:var(--muted); font-size:15px; max-width:520px; margin:0 auto;}
+
+  section.card{
+    background:var(--panel);
+    border:1px solid rgba(217,169,74,0.14);
+    border-radius:14px;
+    padding:28px 28px 30px;
+    margin-bottom:22px;
+  }
+  section.card h2{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:600; font-size:19px; margin:0 0 4px;
+    display:flex; align-items:baseline; gap:10px;
+  }
+  section.card h2 .num{
+    font-family:'JetBrains Mono', ui-monospace, monospace;
+    font-size:13px; color:var(--gold); font-weight:500;
+  }
+  section.card .hint{color:var(--muted); font-size:13.5px; margin:0 0 16px;}
+
+  label{display:block; font-size:13px; font-weight:600; color:var(--parchment); margin-bottom:6px;}
+  textarea, input[type=text], input[type=url]{
+    width:100%;
+    background:var(--panel-alt);
+    border:1px solid rgba(217,169,74,0.18);
+    border-radius:9px;
+    color:var(--parchment);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:12px 14px;
+    resize:vertical;
+  }
+  textarea:focus, input:focus, button:focus-visible, .check-row:focus-within{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+  textarea::placeholder, input::placeholder{color:#5c6478;}
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:600px){.grid2{grid-template-columns:1fr;}}
+
+  /* --- input method toolbar (upload / url) --- */
+  .input-methods{
+    display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;
+  }
+  .file-btn{
+    position:relative; overflow:hidden;
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--panel-alt); border:1px solid rgba(217,169,74,0.25);
+    color:var(--parchment); font-size:13px; font-weight:600;
+    padding:9px 14px; border-radius:8px; cursor:pointer;
+  }
+  .file-btn:hover{border-color:var(--gold);}
+  .file-btn input[type=file]{
+    position:absolute; inset:0; opacity:0; cursor:pointer;
+  }
+  .url-row{display:flex; gap:8px; flex:1; min-width:220px;}
+  .url-row input{flex:1;}
+  .url-row button{
+    background:var(--panel-alt); border:1px solid rgba(217,169,74,0.25);
+    color:var(--gold); font-size:13px; font-weight:600;
+    padding:0 16px; border-radius:8px; cursor:pointer; white-space:nowrap;
+  }
+  .url-row button:hover{border-color:var(--gold);}
+  .file-status{font-size:12.5px; margin:-4px 0 14px; min-height:16px;}
+  .file-status.ok{color:var(--gold);}
+  .file-status.err{color:var(--flag);}
+  .or-div{
+    display:flex; align-items:center; gap:10px; color:var(--muted);
+    font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em;
+    margin:2px 0 12px;
+  }
+  .or-div::before, .or-div::after{content:''; flex:1; height:1px; background:rgba(139,147,168,0.2);}
+
+  .run-btn{
+    display:block; width:100%; margin-top:8px;
+    background:var(--gold); color:#1a1608; border:none;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:15px;
+    padding:14px 18px; border-radius:9px; cursor:pointer;
+    transition:transform 0.15s ease, background 0.15s ease;
+  }
+  .run-btn:hover{background:#e6b756;}
+  .run-btn:active{transform:scale(0.99);}
+
+  .results{display:none;}
+  .results.shown{display:block;}
+
+  .flag-item{
+    background:var(--flag-bg); border-left:3px solid var(--flag);
+    border-radius:6px; padding:10px 14px; margin-bottom:8px; font-size:13.5px;
+  }
+  .flag-item b{color:var(--flag);}
+  .clean-msg{
+    background:var(--good-bg); border-left:3px solid var(--gold);
+    border-radius:6px; padding:10px 14px; font-size:13.5px; color:var(--parchment);
+  }
+
+  .kw-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:9px 4px; border-bottom:1px solid rgba(139,147,168,0.14);
+    font-size:13.5px;
+  }
+  .kw-row:last-child{border-bottom:none;}
+  .kw-tag{font-family:'JetBrains Mono', ui-monospace, monospace; font-size:11.5px; padding:3px 9px; border-radius:20px; white-space:nowrap; margin-left:12px;}
+  .tag-unused{background:rgba(139,147,168,0.16); color:var(--muted);}
+  .tag-good{background:var(--good-bg); color:var(--gold);}
+  .tag-over{background:var(--flag-bg); color:var(--flag);}
+
+  /* --- brief reference panel --- */
+  .brief-ref{display:none; margin-top:16px;}
+  .ref-block{margin-bottom:14px;}
+  .ref-block:last-child{margin-bottom:0;}
+  .ref-block h3{
+    font-family:'JetBrains Mono', ui-monospace, monospace; font-size:11.5px;
+    text-transform:uppercase; letter-spacing:0.08em; color:var(--gold);
+    margin:0 0 6px;
+  }
+  .ref-block pre{
+    background:var(--panel-alt); border:1px solid rgba(217,169,74,0.14);
+    border-radius:8px; padding:12px 14px; max-height:180px; overflow:auto;
+    font-family:'Inter',sans-serif; font-size:13px; white-space:pre-wrap;
+    color:var(--parchment); margin:0;
+  }
+  .audience-callout{
+    background:var(--flag-bg); border-left:3px solid var(--flag);
+    border-radius:6px; padding:10px 14px; font-size:13px; margin-bottom:14px;
+  }
+  .audience-callout b{color:var(--flag); display:block; margin-bottom:2px; font-size:11px; text-transform:uppercase; letter-spacing:0.06em;}
+
+  .check-list{list-style:none; margin:0; padding:0;}
+  .check-row{
+    display:flex; align-items:flex-start; gap:11px;
+    padding:10px 4px; border-bottom:1px solid rgba(139,147,168,0.14);
+    border-radius:6px;
+  }
+  .check-row:last-child{border-bottom:none;}
+  .check-row input[type=checkbox]{
+    width:19px; height:19px; margin-top:1px; flex-shrink:0;
+    accent-color:var(--gold); cursor:pointer;
+  }
+  .check-row label{font-size:14px; font-weight:400; color:var(--parchment); margin:0; cursor:pointer;}
+  .check-row.auto{cursor:default;}
+  .auto-badge{
+    font-family:'JetBrains Mono', ui-monospace, monospace; font-size:10.5px;
+    color:var(--muted); letter-spacing:0.06em; text-transform:uppercase;
+    margin-left:auto; padding-left:12px; flex-shrink:0;
+  }
+
+  .status-card{
+    text-align:center; padding:26px 24px;
+    border-radius:14px; margin-top:6px;
+    border:1px solid rgba(217,169,74,0.14);
+  }
+  .status-card .grade{
+    font-family:'Fraunces', Georgia, serif; font-weight:700; font-size:44px;
+    line-height:1; margin-bottom:2px; color:var(--gold);
+  }
+  .status-card .headline{
+    font-family:'Fraunces', Georgia, serif; font-weight:600; font-size:18px; margin-bottom:14px;
+  }
+  .status-card .sub{color:var(--muted); font-size:13.5px; margin-bottom:20px;}
+
+  .tier-meter{display:flex; gap:6px; margin:0 auto; max-width:520px;}
+  .tier-seg{flex:1; text-align:center;}
+  .tier-seg .bar{
+    height:8px; border-radius:4px; background:rgba(139,147,168,0.18);
+    margin-bottom:7px; transition:background 0.3s ease;
+  }
+  .tier-seg.past .bar{background:var(--gold-dim);}
+  .tier-seg.active .bar{background:var(--gold); box-shadow:0 0 8px rgba(217,169,74,0.55);}
+  .tier-seg .lbl{
+    font-family:'JetBrains Mono', ui-monospace, monospace; font-size:11px; color:var(--muted);
+  }
+  .tier-seg.active .lbl{color:var(--gold); font-weight:600;}
+  .tier-seg.past .lbl{color:var(--parchment);}
+
+  .grading-info{
+    margin-top:14px; background:var(--panel);
+    border:1px solid rgba(217,169,74,0.14); border-radius:14px;
+    padding:6px 24px;
+  }
+  .grading-info summary{
+    cursor:pointer; padding:16px 0; font-size:13.5px; font-weight:600;
+    color:var(--gold); list-style:none; display:flex; align-items:center; gap:8px;
+  }
+  .grading-info summary::-webkit-details-marker{display:none;}
+  .grading-info summary::before{
+    content:'▸'; display:inline-block; transition:transform 0.2s ease; font-size:11px;
+  }
+  .grading-info[open] summary::before{transform:rotate(90deg);}
+  .grading-info .body{padding:0 0 20px; font-size:13.5px; color:var(--parchment);}
+  .grading-info .body p{margin:0 0 12px;}
+  .grading-info .body ul{margin:0 0 12px; padding-left:20px;}
+  .grading-info .body li{margin-bottom:6px;}
+  .band-table{width:100%; border-collapse:collapse; font-size:13px; margin-top:4px;}
+  .band-table td{padding:6px 4px; border-bottom:1px solid rgba(139,147,168,0.14);}
+  .band-table td:first-child{
+    font-family:'JetBrains Mono', ui-monospace, monospace; color:var(--gold);
+    font-weight:600; width:50px;
+  }
+  .band-table tr:last-child td{border-bottom:none;}
+
+  footer{text-align:center; color:var(--muted); font-size:12.5px; margin-top:36px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <svg class="lamp" id="lampIcon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path id="lampGlow" d="M24 4C15 4 9 11 9 19c0 6 3.5 9.5 6 13 1.6 2.2 2.5 4 2.5 6.5h13c0-2.5 0.9-4.3 2.5-6.5 2.5-3.5 6-7 6-13 0-8-6-15-15-15z" fill="#3a4258" opacity="0.9"/>
+      <rect x="18" y="40" width="12" height="4" rx="1.5" fill="#3a4258"/>
+      <circle cx="24" cy="19" r="6" fill="#1b2233" opacity="0.5"/>
+    </svg>
+    <div class="eyebrow">UCKG.org · Writer Tools</div>
+    <h1>Draft Verifier</h1>
+    <p>Upload or paste your draft, upload the brief you're checking it against, and this runs the Gut-Check, keyword, and name checks automatically.</p>
+  </header>
+
+  <section class="card">
+    <h2><span class="num">01</span> Your draft</h2>
+    <p class="hint">Upload a file, fetch a live URL, or paste the text directly. Headline on the first line.</p>
+
+    <div class="input-methods">
+      <label class="file-btn">
+        📄 Upload file (.docx / .txt / .md)
+        <input type="file" id="draftFileInput" accept=".txt,.md,.docx">
+      </label>
+      <div class="url-row">
+        <input type="url" id="draftUrl" placeholder="https://uckg.org/your-article">
+        <button type="button" id="fetchUrlBtn">Fetch URL</button>
+      </div>
+    </div>
+    <div class="file-status" id="draftFileStatus"></div>
+
+    <div class="or-div">or paste it below</div>
+
+    <div class="field">
+      <textarea id="draftText" rows="10" placeholder="What's the Difference Between Passive and Active Faith?&#10;&#10;&quot;Just have faith.&quot; It's the kind of thing people say when..."></textarea>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">02</span> Brief to check against</h2>
+    <p class="hint">Upload the brief file (keywords / guidelines / FAQ / social) — keywords fill in automatically below, and the rest shows as reference while you check.</p>
+
+    <div class="input-methods">
+      <label class="file-btn">
+        📋 Upload brief (.docx / .txt / .md)
+        <input type="file" id="briefFileInput" accept=".txt,.md,.docx">
+      </label>
+    </div>
+    <div class="file-status" id="briefFileStatus"></div>
+
+    <div class="brief-ref" id="briefReference"></div>
+
+    <div class="grid2" style="margin-top:16px;">
+      <div class="field">
+        <label for="kwList">Keywords from the brief</label>
+        <textarea id="kwList" rows="6" placeholder="Active faith in difficult times&#10;Demonstrating faith in action&#10;Building confidence in God"></textarea>
+      </div>
+      <div class="field">
+        <label for="glList">House names (org, event, program names)</label>
+        <textarea id="glList" rows="6" placeholder="UCKG HelpCentre&#10;Point of Light&#10;Universal Church of the Kingdom of God"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <details class="grading-info">
+    <summary>How the score works</summary>
+    <div class="body">
+      <p>This isn't a correctness score — it's how much of the checklist below you've confirmed. 11 items in total: 2 are auto-detected once you run a check (headline phrased as a question, no flagged phrases), the other 9 are yours to confirm by eye.</p>
+      <p>It jumps in six bands rather than showing a raw percentage on purpose — "63% ready" implies a precision this checklist doesn't actually have. Treat the grade as a rough read, not a number to chase to the decimal.</p>
+      <p>If the Gut-Check scan finds a flagged phrase, that unchecks its own item automatically — so a draft can't grade high while something's still flagged, no matter how much else is confirmed.</p>
+      <table class="band-table">
+        <tr><td>5%</td><td>Nothing checked yet</td></tr>
+        <tr><td>15%</td><td>A couple of items confirmed</td></tr>
+        <tr><td>25%</td><td>Roughly a third done</td></tr>
+        <tr><td>50%</td><td>About half done</td></tr>
+        <tr><td>75%</td><td>Most of the way there</td></tr>
+        <tr><td>95%</td><td>Everything confirmed — the ceiling, on purpose</td></tr>
+      </table>
+      <p style="margin-top:12px; margin-bottom:0;">The scale stops at 95%, never 100%. This tool can get a draft most of the way there, but final sign-off should always be a human read, not an automated score.</p>
+    </div>
+  </details>
+
+  <button class="run-btn" id="runCheck">Check my draft</button>
+
+  <div class="results" id="results">
+
+    <section class="card">
+      <h2><span class="num">03</span> Gut-check scan</h2>
+      <p class="hint">Automatic scan for fear, guilt, urgency, or guaranteed-outcome language.</p>
+      <div id="flagResults"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">04</span> Keyword use</h2>
+      <p class="hint">0 uses = unused · 1–2 uses = natural · 3+ uses = consider varying the phrasing</p>
+      <div id="kwResults"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">05</span> House name consistency</h2>
+      <p class="hint">How many times each name appears, exactly as spelled. A low count against how often you refer to it is worth a manual double-check for variant spellings.</p>
+      <div id="glResults"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">06</span> Full checklist</h2>
+      <p class="hint">The two auto-detected items are read-only; check off the rest as you confirm them by eye.</p>
+      <ul class="check-list" id="checkList"></ul>
+    </section>
+
+    <div class="status-card" id="statusCard">
+      <div class="grade" id="statusGrade">—</div>
+      <div class="headline" id="statusHeadline">—</div>
+      <div class="tier-meter" id="tierMeter"></div>
+      <div class="sub" id="statusSub" style="margin-top:14px; margin-bottom:0;">—</div>
+    </div>
+
+  </div>
+
+  <footer>Runs entirely in this page — files, URLs, and pasted text stay in your browser and aren't sent anywhere except a direct fetch to the URL you provide.</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script>
+const RED_FLAGS = [
+  "don't give up","dont give up","don't wait","dont wait","act now",
+  "before it's too late","before its too late","guaranteed","guarantee",
+  "last chance","hurry","you must","time is running out","miracle awaits",
+  "will be healed","will change your life forever","don't miss","dont miss"
+];
+
+const MANUAL_ITEMS = [
+  "Target audience is described by what the article gives readers, not by calling them \u201cbroken\u201d or \u201cstruggling\u201d as the whole framing",
+  "The question in the headline is answered plainly in the first paragraph or two",
+  "Each outline point became its own section, one idea each",
+  "Mentioned or linked other articles on the same big topic, if any exist",
+  "The ending actually pays off whatever question or hook it opened with",
+  "Tone/style matches what the brief asked for",
+  "Byline / author name is added",
+  "FAQ answers (if any) don't promise a specific result",
+  "Social copy (if any) doesn't use fear or guilt to drive a click"
+];
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function parseLines(raw){
+  return raw.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+}
+
+/* ---------- file reading ---------- */
+async function extractTextFromFile(file){
+  const name = file.name.toLowerCase();
+  if(name.endsWith('.docx')){
+    if(typeof mammoth === 'undefined') throw new Error('docx reader unavailable');
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await mammoth.extractRawText({ arrayBuffer });
+    return result.value;
+  }
+  return await file.text();
+}
+
+function setStatus(id, msg, isErr){
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'file-status ' + (isErr ? 'err' : 'ok');
+}
+
+document.getElementById('draftFileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
+    const text = await extractTextFromFile(file);
+    document.getElementById('draftText').value = text.trim();
+    setStatus('draftFileStatus', `Loaded "${file.name}" (${text.trim().split(/\s+/).length} words).`, false);
+  } catch(err){
+    setStatus('draftFileStatus', `Couldn't read "${file.name}" — try pasting the text instead.`, true);
+  }
+});
+
+document.getElementById('fetchUrlBtn').addEventListener('click', async () => {
+  const url = document.getElementById('draftUrl').value.trim();
+  if(!url) return;
+  setStatus('draftFileStatus', 'Fetching…', false);
+  try{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script,style,nav,header,footer,noscript').forEach(el => el.remove());
+    const text = (doc.body ? doc.body.innerText : '').trim();
+    if(!text) throw new Error('empty');
+    document.getElementById('draftText').value = text;
+    setStatus('draftFileStatus', 'Loaded from URL.', false);
+  } catch(err){
+    setStatus('draftFileStatus', "Couldn't fetch that URL directly — most sites block cross-site fetches for security. Copy-paste the article text instead, or run this tool from the same domain as the article.", true);
+  }
+});
+
+/* ---------- brief parsing ---------- */
+function parseBrief(text){
+  const lines = text.split(/\r?\n/);
+  const sections = { keywords: [], guidelines: '', faq: '', social: '' };
+  const headerMap = { 'keywords':'keywords', 'guidelines':'guidelines', 'faq':'faq', 'social media':'social', 'social':'social' };
+  let current = null;
+  lines.forEach(raw => {
+    const clean = raw.replace(/\*\*/g,'').replace(/^#+\s*/,'').trim();
+    const key = clean.toLowerCase().replace(/[:\s]+$/,'');
+    if(headerMap[key] && clean.length < 30){
+      current = headerMap[key];
+      return;
+    }
+    if(current === 'keywords'){
+      if(clean) sections.keywords.push(clean);
+    } else if(current){
+      sections[current] += raw + '\n';
+    }
+  });
+  return sections;
+}
+
+function renderBriefReference(parsed){
+  const box = document.getElementById('briefReference');
+  const audienceMatch = parsed.guidelines.match(/target audience:?\s*(.+)/i);
+  let html = '';
+  if(audienceMatch){
+    html += `<div class="audience-callout"><b>Target audience (run this through the Gut-Check)</b>${escapeHtml(audienceMatch[1].trim())}</div>`;
+  }
+  if(parsed.guidelines.trim()) html += `<div class="ref-block"><h3>Guidelines</h3><pre>${escapeHtml(parsed.guidelines.trim())}</pre></div>`;
+  if(parsed.faq.trim()) html += `<div class="ref-block"><h3>FAQ (as briefed)</h3><pre>${escapeHtml(parsed.faq.trim())}</pre></div>`;
+  if(parsed.social.trim()) html += `<div class="ref-block"><h3>Social (as briefed)</h3><pre>${escapeHtml(parsed.social.trim())}</pre></div>`;
+  if(html){
+    box.innerHTML = html;
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+document.getElementById('briefFileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
+    const text = await extractTextFromFile(file);
+    const parsed = parseBrief(text);
+    if(parsed.keywords.length){
+      document.getElementById('kwList').value = parsed.keywords.join('\n');
+    }
+    renderBriefReference(parsed);
+    setStatus('briefFileStatus', `Loaded "${file.name}" — ${parsed.keywords.length} keyword${parsed.keywords.length===1?'':'s'} found.`, false);
+  } catch(err){
+    setStatus('briefFileStatus', `Couldn't read "${file.name}".`, true);
+  }
+});
+
+/* ---------- checklist ---------- */
+function buildChecklist(){
+  const list = document.getElementById('checkList');
+  list.innerHTML = '';
+  MANUAL_ITEMS.forEach((text, i) => {
+    const li = document.createElement('li');
+    li.className = 'check-row';
+    li.innerHTML = `<input type="checkbox" id="man${i}"><label for="man${i}">${escapeHtml(text)}</label>`;
+    list.appendChild(li);
+  });
+}
+buildChecklist();
+
+function addAutoRow(text, passed){
+  const list = document.getElementById('checkList');
+  const li = document.createElement('li');
+  li.className = 'check-row auto';
+  li.innerHTML = `<input type="checkbox" disabled ${passed ? 'checked' : ''}><label>${escapeHtml(text)}</label><span class="auto-badge">auto</span>`;
+  list.insertBefore(li, list.firstChild);
+}
+
+/* ---------- grading ---------- */
+const GRADE_BANDS = [5, 15, 25, 50, 75, 95];
+
+function bandFor(checked, total){
+  if(total === 0) return GRADE_BANDS[0];
+  const frac = checked / total;
+  if(checked === 0) return 5;
+  if(frac <= 0.20) return 15;
+  if(frac <= 0.40) return 25;
+  if(frac <= 0.60) return 50;
+  if(frac <= 0.85) return 75;
+  return 95;
+}
+
+function buildTierMeter(activeBand){
+  const meter = document.getElementById('tierMeter');
+  meter.innerHTML = GRADE_BANDS.map(b => {
+    let cls = 'tier-seg';
+    if(b < activeBand) cls += ' past';
+    if(b === activeBand) cls += ' active';
+    return `<div class="${cls}"><div class="bar"></div><div class="lbl">${b}%</div></div>`;
+  }).join('');
+}
+
+function updateLamp(band){
+  const glow = document.getElementById('lampGlow');
+  const icon = document.getElementById('lampIcon');
+  const gold = '#d9a94a';
+  const dim = '#3a4258';
+  const pct = band / 95;
+  if(band >= 95){
+    glow.setAttribute('fill', gold);
+    glow.setAttribute('opacity', '1');
+    icon.style.filter = 'drop-shadow(0 0 12px rgba(217,169,74,0.75))';
+  } else if(band > 0){
+    glow.setAttribute('fill', gold);
+    glow.setAttribute('opacity', String(0.3 + pct*0.5));
+    icon.style.filter = `drop-shadow(0 0 ${pct*10}px rgba(217,169,74,${pct*0.6}))`;
+  } else {
+    glow.setAttribute('fill', dim);
+    glow.setAttribute('opacity', '0.9');
+    icon.style.filter = 'none';
+  }
+}
+
+const BAND_MESSAGES = {
+  5:  "Just getting started — the draft or checklist is essentially empty.",
+  15: "Early days. Work through the Gut-Check and the first few items above.",
+  25: "Making progress, but most of the checklist still needs a look.",
+  50: "Halfway there. Keep working through the checklist above.",
+  75: "Close. A handful of items are still unconfirmed.",
+  95: "As far as this tool can take it — final sign-off is still a human read."
+};
+
+function runStatus(){
+  const boxes = Array.from(document.querySelectorAll('#checkList input[type=checkbox]'));
+  const total = boxes.length;
+  const checked = boxes.filter(b => b.checked).length;
+  const band = bandFor(checked, total);
+
+  updateLamp(band);
+  buildTierMeter(band);
+
+  const card = document.getElementById('statusCard');
+  const grade = document.getElementById('statusGrade');
+  const headline = document.getElementById('statusHeadline');
+  const sub = document.getElementById('statusSub');
+
+  grade.textContent = band + '%';
+  headline.textContent = band >= 95 ? "Ready for a final human read" : `${checked} of ${total} checks confirmed`;
+  sub.textContent = BAND_MESSAGES[band];
+  card.style.background = band >= 95 ? 'rgba(217,169,74,0.10)' : 'var(--panel)';
+}
+
+/* ---------- main check run ---------- */
+document.getElementById('runCheck').addEventListener('click', () => {
+  const draft = document.getElementById('draftText').value;
+  const lower = draft.toLowerCase();
+
+  const flagBox = document.getElementById('flagResults');
+  const found = [];
+  RED_FLAGS.forEach(phrase => {
+    const idx = lower.indexOf(phrase.toLowerCase());
+    if(idx !== -1){
+      const start = Math.max(0, idx - 30);
+      const end = Math.min(draft.length, idx + phrase.length + 30);
+      found.push({ phrase, snippet: draft.slice(start, end).trim() });
+    }
+  });
+  if(found.length){
+    flagBox.innerHTML = found.map(f =>
+      `<div class="flag-item"><b>"${escapeHtml(f.phrase)}"</b> — &hellip;${escapeHtml(f.snippet)}&hellip;</div>`
+    ).join('');
+  } else {
+    flagBox.innerHTML = `<div class="clean-msg">No flagged phrases found. Still worth a human read of the framing.</div>`;
+  }
+
+  const firstLine = draft.split(/\r?\n/).map(l => l.replace(/^#+\s*/, '').trim()).find(l => l.length > 0) || '';
+  const headlineIsQuestion = firstLine.endsWith('?');
+
+  const kwBox = document.getElementById('kwResults');
+  const keywords = parseLines(document.getElementById('kwList').value);
+  if(keywords.length){
+    kwBox.innerHTML = keywords.map(kw => {
+      const re = new RegExp(escapeReg(kw), 'gi');
+      const count = (draft.match(re) || []).length;
+      let tag = 'tag-unused', label = 'unused';
+      if(count >= 1 && count <= 2){ tag = 'tag-good'; label = count + ' use' + (count>1?'s':''); }
+      else if(count >= 3){ tag = 'tag-over'; label = count + ' uses — vary it'; }
+      return `<div class="kw-row"><span>${escapeHtml(kw)}</span><span class="kw-tag ${tag}">${label}</span></div>`;
+    }).join('');
+  } else {
+    kwBox.innerHTML = `<div class="hint" style="margin:0;">No keywords entered — skipped.</div>`;
+  }
+
+  const glBox = document.getElementById('glResults');
+  const names = parseLines(document.getElementById('glList').value);
+  if(names.length){
+    glBox.innerHTML = names.map(name => {
+      const re = new RegExp(escapeReg(name), 'g');
+      const count = (draft.match(re) || []).length;
+      const tag = count > 0 ? 'tag-good' : 'tag-unused';
+      const label = count > 0 ? count + ' exact match' + (count>1?'es':'') : 'not found';
+      return `<div class="kw-row"><span>${escapeHtml(name)}</span><span class="kw-tag ${tag}">${label}</span></div>`;
+    }).join('');
+  } else {
+    glBox.innerHTML = `<div class="hint" style="margin:0;">No house names entered — skipped.</div>`;
+  }
+
+  buildChecklist();
+  addAutoRow('Headline is phrased as a real question', headlineIsQuestion);
+  addAutoRow('No flagged fear/guilt/urgency phrases found', found.length === 0);
+  document.querySelectorAll('#checkList input[type=checkbox]').forEach(b => {
+    b.addEventListener('change', runStatus);
+  });
+
+  document.getElementById('results').classList.add('shown');
+  runStatus();
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+</script>
+
+</body>
+</html>
